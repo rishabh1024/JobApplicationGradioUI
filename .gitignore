@@ -1,0 +1,39 @@
+# -------------------------------------------------
+# Environment files
+# -------------------------------------------------
+.env
+.env.*
+*.env
+
+# -------------------------------------------------
+# Python cache / compiled files
+# -------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+*.dist-info/
+
+# -------------------------------------------------
+# Log files and log folder
+# -------------------------------------------------
+logs/
+*.log
+
+# -------------------------------------------------
+# Cursor‑specific files (project‑specific metadata)
+# -------------------------------------------------
+.cursor/
+*.cursor
+
+# -------------------------------------------------
+# Virtual environment directories
+# -------------------------------------------------
+# If you use a venv folder named “venv” (common default)
+venv/
+# If you use a .venv folder (also common)
+.venv/
+# If you use a virtual environment named “env”
+env/
