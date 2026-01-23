@@ -26,7 +26,7 @@ body {
     width: 100vw !important;
     background-color: var(--bg-page) !important;
     margin: 0 !important;
-    padding: 2rem 0 !important;
+    padding: 0 !important;
 }
 
 .container {
@@ -36,13 +36,14 @@ body {
 }
 
 .page-header {
-    padding: 2rem 0 1rem;
+    padding: 0.75rem 0 1rem;
 }
 
 .chat-page-header {
     width: 100%;
     text-align: center;
-    padding: 0 0 0.5rem;
+    padding: 0;
+    margin: 0 0 0.5rem;
 }
 
 .page-title {
@@ -63,6 +64,15 @@ body {
     margin-top: 2rem;
 }
 
+.container.section,
+.section:first-of-type {
+    margin-top: 0 !important;
+}
+
+.container.section + .container.section {
+    margin-top: 2rem !important;
+}
+
 .section-title {
     font-size: 1.25rem;
     font-weight: 600;
@@ -75,16 +85,28 @@ body {
     color: var(--helper);
 }
 
-/* Hide Chatbot toolbar widgets (top-right icons) */
-.gradio-chatbot .toolbar,
-.gradio-chatbot button[aria-label*="Share"],
-.gradio-chatbot button[title*="Share"],
-.gradio-chatbot button[aria-label*="Download"],
-.gradio-chatbot button[title*="Download"],
-.gradio-chatbot button[aria-label*="Clear"],
-.gradio-chatbot button[title*="Clear"],
-.gradio-chatbot button[aria-label*="Fullscreen"],
-.gradio-chatbot button[title*="Fullscreen"] {
+/* Hide Chatbot toolbar widgets and built-in action buttons */
+.gradio-chatbot [class*="toolbar" i],
+.gradio-chatbot [data-testid*="toolbar" i],
+.gradio-chatbot [data-testid*="header-buttons" i],
+.gradio-chatbot .icon-button-wrapper,
+.gradio-chatbot .icon-button-wrapper button,
+.gradio-chatbot button[aria-label*="share" i],
+.gradio-chatbot button[title*="share" i],
+.gradio-chatbot button[aria-label*="download" i],
+.gradio-chatbot button[title*="download" i],
+.gradio-chatbot button[aria-label*="clear" i],
+.gradio-chatbot button[title*="clear" i],
+.gradio-chatbot button[aria-label*="delete" i],
+.gradio-chatbot button[title*="delete" i],
+.gradio-chatbot button[aria-label*="copy" i],
+.gradio-chatbot button[title*="copy" i],
+.gradio-chatbot button[aria-label*="fullscreen" i],
+.gradio-chatbot button[title*="fullscreen" i],
+.gradio-chatbot [data-testid*="inline-action" i],
+.gradio-chatbot .copy-btn-wrapper,
+.gradio-chatbot .copy-btn-wrapper button,
+.gradio-chatbot button.copy-message-btn {
     display: none !important;
 }
 
@@ -124,8 +146,8 @@ body {
 .form-container {
     max-width: 800px !important;
     width: 90% !important;
-    margin: 3rem auto !important;
-    padding: 3rem !important;
+    margin: 1.5rem auto !important;
+    padding: 2.5rem !important;
     background: #ffffff !important;
     border-radius: 12px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
@@ -135,42 +157,26 @@ body {
 }
 
 .chat-container {
-    height: 600px;
-}
-
-.chat-phase-header {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: 1.5rem 0 !important;
-    margin-bottom: 1rem !important;
-}
-
-.chat-phase-header h3 {
-    margin: 0 !important;
-    padding: 0 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 1.5rem !important;
-    font-weight: 600 !important;
+    min-height: 520px;
 }
 
 .chat-phase-container {
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
-    min-height: 100vh !important;
-    padding: 2rem 0 !important;
+    justify-content: flex-start !important;
+    min-height: auto !important;
+    padding: 0.75rem 0 1.25rem !important;
 }
 
 [data-testid="bot"] .markdown,
 [data-testid="user"] .markdown,
 .message-wrap .markdown {
-    padding: 1rem !important;
-    margin: 0.5rem 0 !important;
+    padding: 0.5rem !important;
+    margin: 0.25rem 0 !important;
 }
 
 .gradio-chatbot {
-    margin: 1rem 0 !important;
+    margin: 0 !important;
 }
 
 .primary-button {
@@ -193,54 +199,13 @@ body {
     margin-top: 1rem;
 }
 
-.copy-message-btn {
-    background: transparent !important;
-    border: 1px solid #4f46e5 !important;
-    color: #4f46e5 !important;
-    padding: 0.25rem 0.75rem !important;
-    border-radius: 4px !important;
-    font-size: 0.75rem !important;
-    cursor: pointer !important;
-    margin: 0 !important;
-    z-index: 100 !important;
-}
-
-.copy-message-btn:hover {
-    background: #4f46e5 !important;
-    color: white !important;
-}
-
-.copy-btn-wrapper {
-    position: absolute !important;
-    bottom: 8px !important;
-    right: 8px !important;
-    z-index: 100 !important;
-    margin-left: 12px !important;
-}
-
-.message-content-wrapper {
-    padding-right: 80px !important;
-    margin-bottom: 8px !important;
-}
-
-[data-testid="bot"],
-[data-testid="user"],
-.message-wrap {
-    position: relative !important;
-    min-height: 40px;
-    padding-bottom: 40px !important;
-}
 
 .chat-header-row {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-bottom: 1rem !important;
-    gap: 1rem !important;
-}
-
-.chat-header-row button.plus-button {
-    flex: 0 0 32px !important;
+    margin-bottom: 0.5rem !important;
+    gap: 0.75rem !important;
 }
 
 .chat-title {
@@ -248,16 +213,20 @@ body {
     flex: 1 !important;
 }
 
-.plus-button {
-    min-width: 48px !important;
-    min-height: 48px !important;
-    padding: 0 14px !important;
+.plus-button button {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
     border-radius: 9999px !important;
     background-color: var(--brand) !important;
     color: white !important;
     border: none !important;
-    font-size: 0.875rem !important;
-    font-weight: 600 !important;
+    font-size: 1.25rem !important;
+    font-weight: 500 !important;
     line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -267,15 +236,11 @@ body {
     flex-shrink: 0 !important;
     flex-grow: 0 !important;
     box-sizing: border-box !important;
+    margin-left: 1rem;
 }
 
-.plus-button:hover {
+.plus-button button:hover {
     background-color: #4338ca !important;
 }
 
-.gradio-chatbot button[title*="Copy"],
-.gradio-chatbot button[aria-label*="Copy"],
-.message-wrap button[title*="Copy"],
-.message-wrap button[aria-label*="Copy"]:not(.copy-message-btn) {
-    display: none !important;
-}
+

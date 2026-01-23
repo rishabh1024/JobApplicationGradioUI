@@ -53,9 +53,7 @@ def _get_last_assistant_message_content(
     # Legacy [[user, assistant], ...] format
     try:
         target_message = (
-            chat_history[message_index][1]
-            if chat_history[message_index][1]
-            else ""
+            chat_history[message_index][1] if chat_history[message_index][1] else ""
         )
     except (IndexError, KeyError, TypeError):
         return ""

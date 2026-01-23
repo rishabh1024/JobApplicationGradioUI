@@ -1,80 +1,56 @@
 """
 Configuration module for Job Application Writer UI.
 
-This module handles:
-- Logging configuration
-- Environment variable loading
-- Application constants
-- LangGraph client initialization
+This module provides backward compatibility by re-exporting
+configuration from the new modular structure (settings, constants, logging_config).
+
+DEPRECATED: This module exists for backward compatibility only.
+New code should import directly from settings, constants, or logging_config.
 """
 
-import logging
-import os
-from typing import Optional
-
-from dotenv import load_dotenv
 from langgraph_sdk import get_sync_client
 
-# Logging configuration
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
+from constants import ASSISTANT_ID, DEFAULT_RESUME_PATH
+from logging_config import get_logger, log_activity, setup_logging
+from settings import settings
 
-# File handler for logging to file
-log_file_path = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "logs", "app.log"
-)
-file_handler = logging.FileHandler(log_file_path)
-file_handler.setLevel(logging.INFO)
-file_handler.setFormatter(
-    logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-)
-logger.addHandler(file_handler)
+# Setup logging on module import
+setup_logging()
 
+# Get logger for this module
+logger = get_logger(__name__)
 
-def log_activity(message: str, **kwargs):
-    """Log a structured activity message.
-
-    Args:
-        message: Main log message.
-        **kwargs: Additional context such as thread_id, run_id, etc.
-    """
-    if kwargs:
-        context = " | ".join(f"{key}={value}" for key, value in kwargs.items())
-        logger.info(f"{message} | {context}")
-    else:
-        logger.info(message)
-
-
-# Load environment variables
-load_dotenv()
-
-# Configuration constants
-ASSISTANT_ID = os.getenv("ASSISTANT_ID", "job_app_graph")
-LANGGRAPH_API_URL = os.getenv(
-    "LANGGRAPH_API_URL", "https://rishabh2095-agentworkflowjobapplications.hf.space"
-).rstrip("/")
-LANGGRAPH_API_KEY: Optional[str] = os.getenv("LANGGRAPH_API_KEY")
-APP_PORT = int(os.getenv("APP_PORT", "7865"))
-
-# Default resume path
-DEFAULT_RESUME_PATH = (
-    "https://huggingface.co/datasets/Rishabh2095/"
-    "resume-file-dataset/resolve/main/resume.pdf"
-)
+# Re-export settings as module-level variables for backward compatibility
+LANGGRAPH_API_URL = settings.langgraph_api_url
+LANGGRAPH_API_KEY = settings.langgraph_api_key
+APP_PORT = settings.app_port
 
 # Initialize LangGraph client
 try:
-    LANGGRAPH_CLIENT = get_sync_client(url=LANGGRAPH_API_URL, api_key=LANGGRAPH_API_KEY)
+    LANGGRAPH_CLIENT = get_sync_client(
+        url=settings.langgraph_api_url, api_key=settings.langgraph_api_key
+    )
     logger.info(
-        "LangGraph client initialized successfully with URL: %s", LANGGRAPH_API_URL
+        "LangGraph client initialized successfully with URL: %s",
+        settings.langgraph_api_url,
     )
 except (ValueError, ConnectionError) as error:
     logger.error(
         "Failed to initialize LangGraph client: %s. "
         "Check that LANGGRAPH_API_URL (%s) is correct and the server is running.",
         error,
-        LANGGRAPH_API_URL,
+        settings.langgraph_api_url,
     )
     raise
+
+# Re-export for backward compatibility
+__all__ = [
+    "ASSISTANT_ID",
+    "LANGGRAPH_API_URL",
+    "LANGGRAPH_API_KEY",
+    "APP_PORT",
+    "DEFAULT_RESUME_PATH",
+    "LANGGRAPH_CLIENT",
+    "logger",
+    "log_activity",
+]

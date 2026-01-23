@@ -6,23 +6,21 @@ and wires event handlers. All business logic is delegated to specialized
 modules (api, ui, utils).
 """
 
-# Third-party imports
-import gradio as gr
 import os
 
+# Third-party imports
+import gradio as gr
+
 # Local application imports
-from config import APP_PORT, log_activity
-from static.js import CUSTOM_JS
-from api.workflow import cancel_current_run
-from ui.handlers import (
-    approve_final_content,
-    execute_workflow,
-    handle_feedback,
-    show_chat_interface,
-)
-from utils.content import download_content_as_file, extract_message_content
+from constants import CHATBOT_HEIGHT
+from logging_config import log_activity
+from settings import settings
+from ui.callbacks import (handle_cancel_run_click, reset_review_sections,
+                          show_copy_textbox, validate_and_toggle_button)
+from ui.handlers import (approve_final_content, execute_workflow,
+                         handle_feedback, show_chat_interface)
+from utils.content import extract_message_content
 from utils.state import reset_session
-from utils.validation import validate_form_inputs
 
 # ============================================================================
 # Gradio UI Definition
@@ -31,15 +29,12 @@ from utils.validation import validate_form_inputs
 # Get the absolute path to the CSS file
 _css_path = os.path.join(os.path.dirname(__file__), "static", "custom.css")
 
-with gr.Blocks(
-    title="Job Application Assistant",
-    theme=gr.themes.Soft(),
-    css_paths=[_css_path],
-    head=f"<script>{CUSTOM_JS}</script>",
-) as demo:
+with gr.Blocks(title="Job Application Assistant") as demo:
     state = gr.State(value={})
 
+    # ========================================================================
     # Phase 1: Form Interface
+    # ========================================================================
     with gr.Group(visible=True) as form_phase:
         with gr.Row(elem_classes=["container", "section"]):
             with gr.Column(scale=1, elem_classes=["form-container", "card"]):
@@ -48,7 +43,8 @@ with gr.Blocks(
                     <div class="page-header">
                       <h1 class="page-title">Job Application Writer</h1>
                       <p class="helper-text">
-                        Generate personalized job application content from a job posting URL.
+                        Generate personalized job application content
+                        from a job posting URL.
                       </p>
                     </div>
                     """
@@ -87,27 +83,37 @@ with gr.Blocks(
                     interactive=False,
                 )
 
+    # ========================================================================
     # Phase 2: Chat Interface
+    # ========================================================================
     with gr.Group(visible=False) as chat_phase:
         with gr.Row(elem_classes=["container", "section"]):
             with gr.Column(elem_classes=["chat-phase-container", "card"]):
                 with gr.Row(elem_classes=["chat-header-row"]):
                     gr.Markdown(
-                        "<div class='chat-page-header'><h1 class='page-title'>Job Application Writer</h1></div>",
+                        (
+                            "<div class='chat-page-header'>"
+                            "<h1 class='page-title'>Job Application Writer</h1>"
+                            "</div>"
+                        ),
                         elem_classes=["chat-title"],
                     )
                     new_session_btn = gr.Button(
-                        "New chat",
+                        "+",
                         variant="primary",
                         size="sm",
                         elem_classes=["plus-button"],
-                        min_width=48,
+                        min_width=40,
                     )
                 chatbot = gr.Chatbot(
+                    value=[{"role": "assistant", "content": "Just a moment while I generate your content..."}],
                     label="Conversation",
-                    height=500,
+                    height=CHATBOT_HEIGHT,
                     elem_classes=["chat-container"],
                     show_label=False,
+                    allow_file_downloads=False,
+                    line_breaks=False,
+                    buttons=[],
                 )
 
                 with gr.Group(
@@ -120,7 +126,6 @@ with gr.Blocks(
                         elem_classes=["btn-secondary"],
                         visible=False,  # Hidden by default, shown when run is active
                     )
-                    cancel_status_msg = gr.Markdown("", visible=False)
                     feedback_input = gr.Textbox(
                         label="Your Feedback",
                         placeholder=(
@@ -152,11 +157,6 @@ with gr.Blocks(
                             variant="secondary",
                             elem_classes=["btn-secondary"],
                         )
-                        download_btn = gr.Button(
-                            "Download",
-                            variant="secondary",
-                            elem_classes=["btn-secondary"],
-                        )
                     copy_textbox = gr.Textbox(
                         label="Content (select and copy manually)",
                         visible=False,
@@ -164,39 +164,33 @@ with gr.Blocks(
                         lines=10,
                     )
 
-                download_file = gr.File(label="Download", visible=False)
-
+    # ========================================================================
     # Event Handlers
-    def _validate_and_toggle(job_url_val, content_type_val, resume_url_val, email_val):
-        is_valid, err_md = validate_form_inputs(
-            job_url=job_url_val,
-            content_type=content_type_val,
-            resume_url=resume_url_val,
-            email=email_val,
-        )
-        return gr.update(interactive=is_valid), err_md
+    # ========================================================================
 
+    # Form validation handlers
     job_url.change(
-        fn=_validate_and_toggle,
+        fn=validate_and_toggle_button,
         inputs=[job_url, content_type, resume_url, email],
         outputs=[generate_btn, form_error],
     )
     content_type.change(
-        fn=_validate_and_toggle,
+        fn=validate_and_toggle_button,
         inputs=[job_url, content_type, resume_url, email],
         outputs=[generate_btn, form_error],
     )
     resume_url.change(
-        fn=_validate_and_toggle,
+        fn=validate_and_toggle_button,
         inputs=[job_url, content_type, resume_url, email],
         outputs=[generate_btn, form_error],
     )
     email.change(
-        fn=_validate_and_toggle,
+        fn=validate_and_toggle_button,
         inputs=[job_url, content_type, resume_url, email],
         outputs=[generate_btn, form_error],
     )
 
+    # Workflow generation handlers
     generate_btn.click(
         fn=show_chat_interface,
         inputs=[chatbot, state, content_type],
@@ -207,41 +201,14 @@ with gr.Blocks(
         outputs=[chatbot, state, send_btn, approve_btn, cancel_run_btn],
     )
 
-    def handle_cancel_run(current_state):
-        """Handle cancel run button click."""
-        # Ensure we have a dict and not None
-        if not current_state:
-            current_state = {}
-
-        result = cancel_current_run(current_state)
-        status = result.get("status", "error")
-        message = result.get("message", "")
-
-        # Update state with result (preserve existing state keys, update with result)
-        updated_state = current_state.copy()
-        updated_state.update(result)
-
-        # Hide button on success, show status message
-        if status == "cancelled":
-            return (
-                updated_state,  # Updated state
-                gr.update(visible=False),  # Hide cancel button
-                gr.update(visible=True, value=f"✓ {message}"),  # Show success message
-            )
-        else:
-            # Show error message but keep button visible
-            return (
-                current_state,  # Keep current state on error
-                gr.update(visible=True),  # Keep button visible
-                gr.update(visible=True, value=f"⚠ {message}"),  # Show error message
-            )
-
+    # Cancellation handler
     cancel_run_btn.click(
-        fn=handle_cancel_run,
-        inputs=[state],
-        outputs=[state, cancel_run_btn, cancel_status_msg],
+        fn=handle_cancel_run_click,
+        inputs=[chatbot, state],
+        outputs=[chatbot, state, cancel_run_btn],
     )
 
+    # Feedback and approval handlers
     send_btn.click(
         fn=handle_feedback,
         inputs=[chatbot, feedback_input, state],
@@ -254,32 +221,38 @@ with gr.Blocks(
         outputs=[chatbot, feedback_section, action_buttons],
     )
 
+    # Content action handlers
     copy_btn.click(
         fn=extract_message_content,
         inputs=[chatbot],
         outputs=[copy_textbox],
     ).then(
-        lambda: gr.update(visible=True),
+        fn=show_copy_textbox,
         outputs=[copy_textbox],
     )
 
-    download_btn.click(
-        fn=download_content_as_file,
-        inputs=[chatbot, state],
-        outputs=[download_file],
-    )
-
+    # Session reset handler
     new_session_btn.click(
         fn=reset_session,
         inputs=None,
         outputs=[form_phase, chat_phase, chatbot, state],
+    ).then(
+        fn=reset_review_sections,
+        outputs=[feedback_section, action_buttons],
     )
 
     demo.queue(max_size=10, default_concurrency_limit=2)
 
 
+# ============================================================================
 # Application Entry Point
+# ============================================================================
 
 if __name__ == "__main__":
     log_activity("Application started")
-    demo.launch(server_name="0.0.0.0", server_port=APP_PORT, theme=gr.themes.Ocean())
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=settings.app_port,
+        theme=gr.themes.Ocean(),
+        css_paths=[_css_path],
+    )

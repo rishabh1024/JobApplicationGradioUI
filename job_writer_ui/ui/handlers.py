@@ -8,7 +8,7 @@ It is written against the Gradio Chatbot \"messages\" format, but remains
 backwards-compatible with legacy tuple-style histories.
 """
 
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Dict, Generator, List, Tuple, Union
 
 import gradio as gr
 
@@ -148,9 +148,9 @@ def execute_workflow(
     resume_url: str,
     chat_history: ChatHistory,
     state: Dict[str, Any],
-) -> Tuple[ChatHistory, Dict[str, Any], Dict, Dict, Dict]:
+) -> Generator[Tuple[ChatHistory, Dict[str, Any], Dict, Dict, Dict], None, None]:
     """
-    Execute workflow and update chat with response.
+    Execute workflow and stream updates to chat interface.
 
     Args:
         job_url: Job posting URL
@@ -159,71 +159,77 @@ def execute_workflow(
         chat_history: Current chat history (with processing message)
         state: Current state dict
 
-    Returns:
-        Tuple of (updated_chat_history, updated_state, send_btn_update, approve_btn_update, cancel_btn_update)
+    Yields:
+        Tuple of (updated_chat_history, updated_state, send_btn_update,
+                  approve_btn_update, cancel_btn_update)
     """
     messages = _to_messages(chat_history)
 
-    # Call start_generation
-    result_dict, updated_state = start_generation(
+    # Stream from start_generation
+    for result_dict, updated_state in start_generation(
         job_url, content_type, state, resume_url
-    )
-
-    # Convert response to chat format
-    new_history = messages.copy()
-    if result_dict.get("error"):
-        error_msg = result_dict.get(
-            "details", result_dict.get("error", "Unknown error")
-        )
-        error_content = ERROR_MESSAGE_TEMPLATE.format(error_msg=error_msg)
-        new_history = _replace_last_assistant_content(new_history, error_content)
-        send_btn_update = gr.update(interactive=False)
-        approve_btn_update = gr.update(interactive=False)
-    elif result_dict.get("status") == "interrupted":
-        draft = result_dict.get("draft", "")
-        formatted_draft = format_draft_message(draft, status="draft")
-        new_history = _replace_last_assistant_content(new_history, formatted_draft)
-        send_btn_update = gr.update(interactive=True)
-        approve_btn_update = gr.update(interactive=True)
-    elif result_dict.get("status") == "completed":
-        result = result_dict.get("result", "")
-        content = extract_content_from_result(result)
-        formatted_content = format_draft_message(content, status="final")
-        new_history = _replace_last_assistant_content(new_history, formatted_content)
-        send_btn_update = gr.update(interactive=True)
-        approve_btn_update = gr.update(interactive=True)
-    else:
-        new_history = _replace_last_assistant_content(
-            new_history, UNEXPECTED_ERROR_MESSAGE
-        )
+    ):
+        # Convert response to chat format
+        new_history = messages.copy()
         send_btn_update = gr.update(interactive=False)
         approve_btn_update = gr.update(interactive=False)
 
-    # Make cancel button visible if there's a run_id in state
-    cancel_btn_update = gr.update(visible=bool(updated_state.get("run_id")))
+        if result_dict.get("error"):
+            error_msg = result_dict.get(
+                "details", result_dict.get("error", "Unknown error")
+            )
+            error_content = ERROR_MESSAGE_TEMPLATE.format(error_msg=error_msg)
+            new_history = _replace_last_assistant_content(new_history, error_content)
+        elif result_dict.get("status") == "streaming":
+            # Show streaming status message
+            streaming_msg = result_dict.get("message", "Processing...")
+            new_history = _replace_last_assistant_content(new_history, streaming_msg)
+        elif result_dict.get("status") == "interrupted":
+            draft = result_dict.get("draft", "")
+            formatted_draft = format_draft_message(draft, status="draft")
+            new_history = _replace_last_assistant_content(new_history, formatted_draft)
+            send_btn_update = gr.update(interactive=True)
+            approve_btn_update = gr.update(interactive=True)
+        elif result_dict.get("status") == "completed":
+            result = result_dict.get("result", "")
+            content = extract_content_from_result(result)
+            formatted_content = format_draft_message(content, status="final")
+            new_history = _replace_last_assistant_content(
+                new_history, formatted_content
+            )
+            send_btn_update = gr.update(interactive=True)
+            approve_btn_update = gr.update(interactive=True)
+        else:
+            new_history = _replace_last_assistant_content(
+                new_history, UNEXPECTED_ERROR_MESSAGE
+            )
 
-    return (
-        new_history,
-        updated_state,
-        send_btn_update,
-        approve_btn_update,
-        cancel_btn_update,
-    )
+        # Make cancel button visible if there's a run_id in state
+        cancel_btn_update = gr.update(visible=bool(updated_state.get("run_id")))
+
+        yield (
+            new_history,
+            updated_state,
+            send_btn_update,
+            approve_btn_update,
+            cancel_btn_update,
+        )
 
 
 def handle_feedback(
     chat_history: ChatHistory, feedback_text: str, state: Dict[str, Any]
-) -> Tuple[ChatHistory, str, Dict[str, Any], Dict]:
+) -> Generator[Tuple[ChatHistory, str, Dict[str, Any], Dict], None, None]:
     """
-    Handle user feedback and update chat.
+    Handle user feedback and stream updates to chat.
 
     Args:
         chat_history: Current chat history
         feedback_text: User feedback text
         state: Current state dict
 
-    Returns:
-        Tuple of (updated_chat_history, cleared_feedback, updated_state, cancel_btn_update)
+    Yields:
+        Tuple of (updated_chat_history, cleared_feedback, updated_state,
+                  cancel_btn_update)
     """
     messages = _to_messages(chat_history)
 
@@ -237,33 +243,41 @@ def handle_feedback(
         {"role": "assistant", "content": FEEDBACK_PROCESSING_MESSAGE}
     ]
 
-    # Step 3: Call resume_with_feedback (preserves existing function)
-    result_dict, updated_state = resume_with_feedback(feedback_text, state)
+    # Step 3: Stream from resume_with_feedback
+    for result_dict, updated_state in resume_with_feedback(feedback_text, state):
+        # Convert response to chat format
+        current_history = new_history.copy()
 
-    # Step 4: Convert response to chat format
-    if result_dict.get("error"):
-        error_msg = result_dict.get(
-            "details", result_dict.get("error", "Unknown error")
-        )
-        error_content = ERROR_MESSAGE_TEMPLATE.format(error_msg=error_msg)
-        new_history = _replace_last_assistant_content(new_history, error_content)
-    elif result_dict.get("status") == "completed":
-        result = result_dict.get("result", "")
-        content = extract_content_from_result(result)
-        formatted_content = format_draft_message(content, status="final")
-        new_history = _replace_last_assistant_content(new_history, formatted_content)
-    else:
-        new_history = _replace_last_assistant_content(
-            new_history, UNEXPECTED_ERROR_MESSAGE
-        )
+        if result_dict.get("error"):
+            error_msg = result_dict.get(
+                "details", result_dict.get("error", "Unknown error")
+            )
+            error_content = ERROR_MESSAGE_TEMPLATE.format(error_msg=error_msg)
+            current_history = _replace_last_assistant_content(
+                current_history, error_content
+            )
+        elif result_dict.get("status") == "streaming":
+            # Show streaming status message
+            streaming_msg = result_dict.get("message", "Processing...")
+            current_history = _replace_last_assistant_content(
+                current_history, streaming_msg
+            )
+        elif result_dict.get("status") == "completed":
+            result = result_dict.get("result", "")
+            content = extract_content_from_result(result)
+            formatted_content = format_draft_message(content, status="final")
+            current_history = _replace_last_assistant_content(
+                current_history, formatted_content
+            )
+        else:
+            current_history = _replace_last_assistant_content(
+                current_history, UNEXPECTED_ERROR_MESSAGE
+            )
 
-    # Step 5: Clear feedback input
-    cleared_feedback = ""
+        # Update cancel button visibility based on whether there's an active run_id
+        cancel_btn_update = gr.update(visible=bool(updated_state.get("run_id")))
 
-    # Update cancel button visibility based on whether there's an active run_id
-    cancel_btn_update = gr.update(visible=bool(updated_state.get("run_id")))
-
-    return new_history, cleared_feedback, updated_state, cancel_btn_update
+        yield current_history, "", updated_state, cancel_btn_update
 
 
 def approve_final_content(
@@ -277,7 +291,7 @@ def approve_final_content(
         state: Current state dict
 
     Returns:
-        Tuple of (updated_chat_history, feedback_visibility, button_visibility)
+        Tuple of (updated_chat_history, feedback_visibility, action_visibility)
     """
     # Content extraction markers
     content_start_marker = "---\n\n"
@@ -314,8 +328,8 @@ def approve_final_content(
     else:
         new_history = messages + [{"role": "assistant", "content": APPROVED_MESSAGE}]
 
-    # Hide feedback input, show action buttons
+    # Hide feedback input after approval and show action buttons
     feedback_visibility = gr.update(visible=False)
-    button_visibility = gr.update(visible=True)
+    action_visibility = gr.update(visible=True)
 
-    return new_history, feedback_visibility, button_visibility
+    return new_history, feedback_visibility, action_visibility
