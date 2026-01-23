@@ -255,4 +255,5 @@ if __name__ == "__main__":
         server_port=settings.app_port,
         theme=gr.themes.Ocean(),
         css_paths=[_css_path],
+        share=True,
     )

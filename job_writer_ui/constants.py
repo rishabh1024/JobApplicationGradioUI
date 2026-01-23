@@ -17,7 +17,7 @@ DEFAULT_LANGGRAPH_API_URL: Final[str] = (
 """Default LangGraph API URL if not provided via environment."""
 
 # Application Settings
-DEFAULT_APP_PORT: Final[int] = 7865
+DEFAULT_APP_PORT: Final[int] = 7860
 """Default port for the Gradio application server."""
 
 # Resume Configuration
