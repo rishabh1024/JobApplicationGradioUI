@@ -5,7 +5,7 @@ colorFrom: red
 colorTo: indigo
 sdk: gradio
 sdk_version: 6.4.0
-app_file: app.py
+app_file: job_writer_ui/app.py
 pinned: false
 short_description: An intelligent application writing assistant.
 ---
