@@ -36,9 +36,10 @@ with gr.Blocks(title="Job Application Assistant") as demo:
     # Phase 1: Form Interface
     # ========================================================================
     with gr.Group(visible=True) as form_phase:
-        with gr.Row(elem_classes=["container", "section"]):
-            with gr.Column(scale=1, elem_classes=["form-container", "card"]):
-                gr.Markdown(
+        with gr.Row(
+            variant="panel",
+            elem_classes=["container", "section"]):
+            gr.Markdown(
                     """
                     <div class="page-header">
                       <h1 class="page-title">Job Application Writer</h1>
@@ -49,54 +50,71 @@ with gr.Blocks(title="Job Application Assistant") as demo:
                     </div>
                     """
                 )
-                job_url = gr.Textbox(
-                    label="Job Posting URL",
-                    placeholder="https://example.com/job-posting",
-                    lines=1,
-                )
-                email = gr.Textbox(
-                    label="Email ID",
-                    placeholder="you@example.com",
-                    lines=1,
-                )
-                resume_url = gr.Textbox(
-                    label="Resume File URL",
-                    placeholder="https://example.com/resume.pdf",
-                    lines=1,
-                    info=(
-                        "URL where your resume has been uploaded "
-                        "(optional - uses default if empty)"
-                    ),
-                )
-                content_type = gr.Dropdown(
-                    choices=["cover_letter", "bullets", "linkedin_note"],
-                    value=None,
-                    label="Content Type",
-                    info="Select the type of content to generate",
-                )
-                form_error = gr.Markdown("", elem_classes=["form-error"])
-                generate_btn = gr.Button(
-                    "Generate Content",
-                    variant="primary",
-                    size="lg",
-                    elem_classes=["btn-primary"],
-                    interactive=False,
-                )
+        with gr.Row(
+            variant="panel",
+            elem_classes=["container", "section"]):
+                with gr.Column(scale=1, elem_classes=["form-container", "card"]):
+                    job_url = gr.Textbox(
+                        label="Job Posting URL",
+                        placeholder="https://example.com/job-posting",
+                        lines=1,
+                    )
+                    email = gr.Textbox(
+                        label="Email ID",
+                        placeholder="you@example.com",
+                        lines=1,
+                    )
+                    resume_url = gr.Textbox(
+                        label="Resume File URL",
+                        placeholder="https://example.com/resume.pdf",
+                        lines=1,
+                        info=(
+                            "URL where your resume has been uploaded "
+                            "(optional - uses default if empty)"
+                        ),
+                    )
+                    content_type = gr.Dropdown(
+                        choices=["cover_letter", "bullets", "linkedin_note"],
+                        value=None,
+                        label="Content Type",
+                        info="Select the type of content to generate",
+                    )
+                    form_error = gr.Markdown("", elem_classes=["form-error"])
+                    generate_btn = gr.Button(
+                        "Generate Content",
+                        variant="primary",
+                        size="lg",
+                        elem_classes=["btn-primary"],
+                        interactive=False,
+                    )
 
     # ========================================================================
     # Phase 2: Chat Interface
     # ========================================================================
     with gr.Group(visible=False) as chat_phase:
+        with gr.Row(
+            variant="panel",
+            elem_classes=["container", "section"]):
+            gr.Markdown(
+                    (
+                        "<div class='chat-page-header'>"
+                        "<h1 class='page-title'>Job Application Writer</h1>"
+                        "</div>"
+                    ),
+                    elem_classes=["chat-title"],
+                    padding=True,
+
+            )
         with gr.Row(elem_classes=["container", "section"]):
             with gr.Column(elem_classes=["chat-phase-container", "card"]):
                 with gr.Row(elem_classes=["chat-header-row"]):
-                    gr.Markdown(
-                        (
-                            "<div class='chat-page-header'>"
-                            "<h1 class='page-title'>Job Application Writer</h1>"
-                            "</div>"
-                        ),
-                        elem_classes=["chat-title"],
+                    cancel_run_btn = gr.Button(
+                        "⏹",
+                        variant="stop",
+                        size="sm",
+                        elem_classes=["stop-button"],
+                        min_width=40,
+                        visible=False,
                     )
                     new_session_btn = gr.Button(
                         "+",
@@ -113,34 +131,37 @@ with gr.Blocks(title="Job Application Assistant") as demo:
                     show_label=False,
                     allow_file_downloads=False,
                     line_breaks=False,
-                    buttons=[],
+                    buttons=['copy'],
                 )
 
                 with gr.Group(
-                    visible=True, elem_classes=["section"]
+                    visible=True, elem_classes=["section", "feedback-section"]
                 ) as feedback_section:
-                    cancel_run_btn = gr.Button(
-                        "Cancel Run",
-                        variant="stop",
-                        size="sm",
-                        elem_classes=["btn-secondary"],
-                        visible=False,  # Hidden by default, shown when run is active
-                    )
-                    feedback_input = gr.Textbox(
-                        label="Your Feedback",
-                        placeholder=(
-                            "Provide feedback to improve the content, "
-                            "or leave empty to approve..."
-                        ),
-                        lines=3,
-                    )
-                    with gr.Row():
-                        send_btn = gr.Button(
-                            "Send Feedback",
+                    with gr.Row(elem_classes=["feedback-row"], scale=1):
+                        upload_btn = gr.UploadButton(
+                            "📎",
+                            file_types=[".pdf", ".docx", ".txt"],
+                            file_count="single",
+                            elem_classes=["upload-button"],
+                            min_width=40,
                             variant="primary",
-                            elem_classes=["btn-primary"],
-                            interactive=False,
+                            size="lg"
                         )
+                        feedback_input = gr.Textbox(
+                            placeholder="Type your feedback or leave empty to approve...",
+                            lines=1,
+                            show_label=False,
+                            elem_classes=["feedback-input"],
+                            scale=4,
+                        )
+                        send_btn = gr.Button(
+                            "➤",
+                            variant="primary",
+                            elem_classes=["send-button"],
+                            interactive=False,
+                            min_width=40,
+                        )
+                    with gr.Row():
                         approve_btn = gr.Button(
                             "Approve Final Version",
                             variant="secondary",
@@ -253,7 +274,7 @@ if __name__ == "__main__":
     demo.launch(
         server_name="0.0.0.0",
         server_port=settings.app_port,
-        theme=gr.themes.Ocean(),
+        theme=gr.themes.Glass(),
         css_paths=[_css_path],
         share=True,
     )

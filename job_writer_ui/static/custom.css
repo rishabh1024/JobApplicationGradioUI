@@ -22,11 +22,11 @@ body {
 }
 
 .gradio-container {
-    min-height: 100vh !important;
-    width: 100vw !important;
-    background-color: var(--bg-page) !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    min-height: 100vh;
+    width: 100vw;
+    background-color: var(--bg-page);
+    margin: 0;
+    padding: 0;
 }
 
 .container {
@@ -36,13 +36,17 @@ body {
 }
 
 .page-header {
-    padding: 0.75rem 0 1rem;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 2.5rem;
+    font-style: normal;
+    text-align: center;
+    padding: 0rem 0 0rem;
 }
 
 .chat-page-header {
     width: 100%;
     text-align: center;
-    padding: 0;
+    padding: 5px;
     margin: 0 0 0.5rem;
 }
 
@@ -66,11 +70,11 @@ body {
 
 .container.section,
 .section:first-of-type {
-    margin-top: 0 !important;
+    margin-top: 0;
 }
 
 .container.section + .container.section {
-    margin-top: 2rem !important;
+    margin-top: 2rem;
 }
 
 .section-title {
@@ -107,19 +111,19 @@ body {
 .gradio-chatbot .copy-btn-wrapper,
 .gradio-chatbot .copy-btn-wrapper button,
 .gradio-chatbot button.copy-message-btn {
-    display: none !important;
+    display: none;
 }
 
 .btn-primary button {
-    background: var(--brand) !important;
-    color: #FFFFFF !important;
-    border-color: var(--brand) !important;
+    background: var(--brand);
+    color: #FFFFFF;
+    border-color: var(--brand);
 }
 
 .btn-secondary button {
-    background: transparent !important;
-    color: var(--brand) !important;
-    border-color: var(--brand) !important;
+    background: transparent;
+    color: var(--brand);
+    border-color: var(--brand);
 }
 
 @media (max-width: 768px) {
@@ -137,10 +141,6 @@ body {
         bottom: 1.5rem;
         right: 1.5rem;
     }
-}
-
-* {
-    font-family: 'Inter', sans-serif;
 }
 
 .form-container {
@@ -161,22 +161,22 @@ body {
 }
 
 .chat-phase-container {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    min-height: auto !important;
-    padding: 0.75rem 0 1.25rem !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: auto;
+    padding: 0.75rem 0 1.25rem;
 }
 
 [data-testid="bot"] .markdown,
 [data-testid="user"] .markdown,
 .message-wrap .markdown {
-    padding: 0.5rem !important;
-    margin: 0.25rem 0 !important;
+    padding: 0.5rem;
+    margin: 0.25rem 0;
 }
 
 .gradio-chatbot {
-    margin: 0 !important;
+    margin: 0;
 }
 
 .primary-button {
@@ -201,11 +201,11 @@ body {
 
 
 .chat-header-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    margin-bottom: 0.5rem !important;
-    gap: 0.75rem !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    gap: 0.75rem;
 }
 
 .chat-title {
@@ -243,4 +243,128 @@ body {
     background-color: #4338ca !important;
 }
 
+/* Stop button - circular red */
+.stop-button button {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    background-color: #EF4444 !important;
+    color: white !important;
+    border: none !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    box-sizing: border-box !important;
+}
 
+.stop-button button:hover {
+    background-color: #DC2626 !important;
+}
+
+/* Send button - circular */
+.send-button button {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    background-color: var(--brand) !important;
+    color: white !important;
+    border: none !important;
+    font-size: 1.25rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease !important;
+    flex-shrink: 0 !important;
+}
+
+.send-button button:hover {
+    background-color: #4338ca !important;
+}
+
+.send-button button:disabled {
+    background-color: #9CA3AF !important;
+    cursor: not-allowed !important;
+}
+
+/* Feedback input row - modern chat bar style */
+.feedback-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.5rem !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 24px !important;
+    background: #FFFFFF !important;
+}
+
+/* Upload button - compact circular */
+.upload-button {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.upload-button button:hover {
+    background-color: #F3F4F6 !important;
+}
+
+.feedback-input textarea {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    resize: none !important;
+    padding: 0.5rem 1rem !important;
+}
+
+.feedback-input textarea:focus {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.feedback-section {
+    margin-top: 1rem !important;
+}
+
+/* Tighter message spacing in chatbot */
+.chat-container .message-wrap {
+    padding: 0.25rem 0 !important;
+}
+
+.chat-container [data-testid="bot"],
+.chat-container [data-testid="user"] {
+    padding: 0.25rem 0 !important;
+}
+
+/* Reduce section margin */
+.section {
+    margin-top: 1rem !important;
+}
+
+/* Header row alignment */
+.chat-header-row {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    margin-bottom: 0.5rem !important;
+    gap: 0.5rem !important;
+}
