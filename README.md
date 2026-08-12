@@ -60,59 +60,6 @@ A Gradio-based frontend for generating personalized job application materials us
 
    The application will be available at `http://localhost:7860`
 
-## 📁 Architecture Overview
-
-The codebase follows a clean, modular architecture with clear separation of concerns:
-
-```
-job_writer_ui/
-├── app.py                  # Application entry point (UI layout)
-├── config.py              # Backward compatibility layer
-├── constants.py           # Static configuration values
-├── settings.py            # Environment variable management
-├── logging_config.py      # Centralized logging configuration
-├── requirements.txt       # Python dependencies
-│
-├── api/
-│   └── workflow.py        # LangGraph workflow orchestration
-│
-├── ui/
-│   ├── callbacks.py       # Gradio event handlers
-│   └── handlers.py        # Workflow event handlers
-│
-├── utils/
-│   ├── content.py         # Content extraction & download
-│   ├── formatters.py      # Chat formatting utilities
-│   ├── state.py           # Session state management
-│   └── validation.py      # Form validation logic
-│
-└── static/
-    ├── custom.css         # Custom styling
-    └── js.py              # Client-side JavaScript
-```
-
-### Key Design Principles
-
-1. **Configuration Layer** (`constants.py`, `settings.py`, `logging_config.py`)
-   - All static values centralized in `constants.py`
-   - Environment loading handled by `settings.py`
-   - Logging configuration via `dictConfig` pattern
-
-2. **Workflow Service Layer** (`api/workflow.py`)
-   - `WorkflowManager` class encapsulates all LangGraph interactions
-   - Returns plain data structures (no Gradio objects)
-   - Fully testable in isolation
-
-3. **UI Layer** (`app.py`, `ui/callbacks.py`, `ui/handlers.py`)
-   - Declarative UI layout in `app.py`
-   - Thin callbacks in `ui/callbacks.py`
-   - Workflow event handlers in `ui/handlers.py`
-   - No business logic in UI components
-
-4. **Utilities** (`utils/`)
-   - Reusable helpers for validation, formatting, and content handling
-   - Pure functions with minimal dependencies
-
 ## 🔧 Development
 
 ### Code Quality Tools
@@ -224,49 +171,6 @@ To maintain code modularity:
 - `app.py` - ≤300 lines (UI layout only)
 - `api/workflow.py` - ≤400 lines (service layer)
 - Other modules - ≤250 lines
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**Import Errors**
-```bash
-# Ensure you're in the job_writer_ui directory
-cd job_writer_ui
-python -c "import app"
-```
-
-**LangGraph Connection Errors**
-- Check `.env` file has correct `LANGGRAPH_API_URL`
-- Verify API endpoint is accessible
-- Check logs in `logs/` directory
-
-**Port Already in Use**
-- Change `APP_PORT` in `.env` file
-- Or kill the process using the port
-
-### Logs
-
-Application logs are stored in `logs/app.log` with the following format:
-```
-2026-01-21 10:30:45,123 - module_name - INFO - Log message
-```
-
-## 📦 Dependencies
-
-### Core Dependencies
-- `gradio>=4.0.0` - UI framework
-- `langgraph-sdk>=0.0.34` - Workflow orchestration
-- `python-dotenv>=1.0.0` - Environment management
-- `pydantic>=2.0.0` - Data validation
-- `requests>=2.31.0` - HTTP client
-
-### Development Dependencies
-- `black>=26.0.0` - Code formatter
-- `isort>=7.0.0` - Import sorter
-- `flake8>=7.0.0` - Linter
-- `pytest>=8.0.0` - Testing framework
-- `mypy>=1.13.0` - Type checker
 
 ## 📄 License
 
